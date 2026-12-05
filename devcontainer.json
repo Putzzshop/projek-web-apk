@@ -1,0 +1,19 @@
+{
+  "name": "Auto Pterodactyl Panel & Wings",
+  "image": "https://microsoft.com",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts":,
+  "portsAttributes": {
+    "8080": {
+      "label": "Pterodactyl Panel",
+      "visibility": "public"
+    },
+    "8081": {
+      "label": "Pterodactyl Wings",
+      "visibility": "public"
+    }
+  },
+  "postStartCommand": "bash install.sh"
+}
