@@ -1,0 +1,57 @@
+name: Build APK (Flutter / Android / HTML)
+on:
+  workflow_dispatch:
+    inputs:
+      project_type:
+        description: "Tipe proyek"
+        required: false
+        default: "auto"
+      auto_fix:
+        description: "Auto fix flag"
+        required: false
+        default: "false"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        if: hashFiles('pubspec.yaml') != ''
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Flutter APK
+        if: hashFiles('pubspec.yaml') != ''
+        run: |
+          flutter pub get
+          flutter build apk --release
+          mkdir -p output_apk
+          cp build/app/outputs/flutter-apk/app-release.apk output_apk/app-release.apk
+
+      - name: Build Android Gradle APK
+        if: hashFiles('pubspec.yaml') == '' && hashFiles('gradlew') != ''
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          mkdir -p output_apk
+          find app/build/outputs/apk -name "*.apk" -exec cp {} output_apk/app-release.apk \;
+
+      - name: Build HTML-to-APK (Capacitor)
+        if: hashFiles('pubspec.yaml') == '' && hashFiles('gradlew') == '' && hashFiles('assets/www/index.html') != ''
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init PutzzApp com.putzzpedia.app --web-dir=assets/www
+          npx cap add android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          mkdir -p ../output_apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../output_apk/app-release.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: output_apk/*.apk
