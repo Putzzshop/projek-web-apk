@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PutzzPedia Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
+header{background:#111827;color:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:20px}
+.brand img{width:42px;height:42px;object-fit:cover;border-radius:10px}
+button{cursor:pointer;border:0;padding:11px 15px;border-radius:9px;font-weight:bold}
+.primary{background:#635bff;color:white}
+.secondary{background:#ecebff;color:#4940ce}
+.container{max-width:1200px;margin:auto;padding:20px}
+.hero{background:linear-gradient(120deg,#22245f,#635bff,#9565e8);color:white;padding:40px 25px;border-radius:18px;margin:20px 0}
+.hero h1{font-size:35px;margin:0 0 10px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;margin:10px 0 20px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.cat{background:white;border:1px solid #ddd}
+.cat.active{background:#635bff;color:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:white;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb}
+.card img{width:100%;height:165px;object-fit:cover;background:#eee}
+.info{padding:14px}
+.info h3{margin:8px 0}
+.desc{font-size:13px;color:#777;line-height:1.5}
+.price{font-size:19px;font-weight:bold;margin:12px 0}
+.actions{display:flex;gap:7px}
+.actions button{flex:1;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.box{background:white;padding:22px;border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow:auto}
+.box input,.box textarea,.box select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:8px}
+.box textarea{min-height:90px}
+.box label{font-weight:bold;font-size:13px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.close{background:#eee}
+.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;gap:10px}
+footer{text-align:center;background:#111827;color:white;padding:25px;margin-top:40px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:9px}.card img{height:125px}.info{padding:10px}.hero h1{font-size:26px}.container{padding:12px}header{padding:12px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<img id="logo" src="" style="display:none">
+<span id="storeName">PutzzPedia Store</span>
+</div>
+<div>
+<button onclick="openCart()">Ø=ÞÒ <span id="count">0</span></button>
+<button class="primary" onclick="adminLogin()">Admin</button>
+</div>
+</header>
+
+<div class="container">
+<section class="hero">
+<h1>Welcome To PutzzPedia Store</h1>
+<p>Belanja produk digital dengan mudah, cepat dan terpercaya.</p>
+</section>
+
+<input class="search" id="search" placeholder="Cari produk..." oninput="render()">
+
+<div class="categories" id="categories"></div>
+
+<h2>Semua Produk</h2>
+<div class="grid" id="products"></div>
+</div>
+
+<footer>¸ 2026 PutzzPedia Store</footer>
+
+<!-- LOGIN ADMIN -->
+<div class="modal" id="login">
+<div class="box">
+<div class="modal-head">
+<h2>Login Admin</h2>
+<button class="close" onclick="hide('login')">X</button>
+</div>
+<input type="password" id="password" placeholder="Password admin">
+<button class="primary" onclick="login()">Masuk</button>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="modal" id="admin">
+<div class="box">
+<div class="modal-head">
+<h2>Dashboard Admin</h2>
+<button class="close" onclick="hide('admin')">X</button>
+</div>
+
+<h3>Pengaturan Toko</h3>
+<label>Nama Toko</label>
+<input id="shopName" placeholder="Nama toko">
+
+<label>Logo Toko</label>
+<input type="file" id="shopLogo" accept="image/*">
+
+<label>Nomor WhatsApp (62...)</label>
+<input id="whatsapp" placeholder="628123456789">
+
+<button class="primary" onclick="saveShop()">Simpan Pengaturan</button>
+
+<hr>
+
+<h3 id="formTitle">Tambah Produk</h3>
+<input type="hidden" id="editId">
+
+<label>Nama Produk</label>
+<input id="name" placeholder="Nama produk">
+
+<label>Kategori</label>
+<input id="category" placeholder="VPS / Panel / Premium">
+
+<label>Harga</label>
+<input id="price" type="number" placeholder="Harga produk">
+
+<label>Deskripsi</label>
+<textarea id="description" placeholder="Deskripsi produk"></textarea>
+
+<label>Pilihan Garansi</label>
+<input id="warranty" placeholder="7 Hari, 30 Hari, Tanpa Garansi">
+
+<label>Logo / Gambar Produk</label>
+<input type="file" id="image" accept="image/*">
+
+<button class="primary" onclick="saveProduct()">Simpan Produk</button>
+<button class="secondary" onclick="resetForm()">Reset</button>
+
+<hr>
+<h3>Daftar Produk</h3>
+<div id="manageProducts"></div>
+</div>
+</div>
+
+<!-- DETAIL PRODUK -->
+<div class="modal" id="detail">
+<div class="box">
+<div class="modal-head">
+<h2>Detail Produk</h2>
+<button class="close" onclick="hide('detail')">X</button>
+</div>
+<div id="detailContent"></div>
+</div>
+</div>
+
+<!-- KERANJANG -->
+<div class="modal" id="cart">
+<div class="box">
+<div class="modal-head">
+<h2>Keranjang</h2>
+<button class="close" onclick="hide('cart')">X</button>
+</div>
+<div id="cartItems"></div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'Rp '+Number(n).toLocaleString('id-ID');
+
+let products=JSON.parse(localStorage.getItem('products')||'[]');
+let cart=JSON.parse(localStorage.getItem('cart')||'[]');
+let shop=JSON.parse(localStorage.getItem('shop')||'{}');
+let selectedImage='';
+
+if(!products.length){
+products=[
+{id:'1',name:'VPS DigitalOcean',category:'VPS',price:50000,description:'VPS berkualitas untuk kebutuhan server.',warranty:['7 Hari','30 Hari'],image:''},
+{id:'2',name:'Panel Pterodactyl',category:'Panel',price:15000,description:'Panel server praktis dan mudah digunakan.',warranty:['7 Hari','30 Hari'],image:''},
+{id:'3',name:'Jasa Website',category:'Jasa',price:100000,description:'Jasa pembuatan website profesional.',warranty:['Revisi 1 Kali'],image:''}
+];
+saveData();
+}
+
+function saveData(){
+localStorage.setItem('products',JSON.stringify(products));
+localStorage.setItem('cart',JSON.stringify(cart));
+}
+
+function applyShop(){
+$('storeName').textContent=shop.name||'PutzzPedia Store';
+if(shop.logo){
+$('logo').src=shop.logo;
+$('logo').style.display='block';
+}
+$('shopName').value=shop.name||'PutzzPedia Store';
+$('whatsapp').value=shop.whatsapp||'';
+}
+
+function categories(){
+let cats=['Semua',...new Set(products.map(p=>p.category))];
+$('categories').innerHTML=cats.map(c=>
+`<button class="cat" onclick="filterCategory('${esc(c)}')">${esc(c)}</button>`
+).join('');
+}
+
+let currentCategory='Semua';
+
+function filterCategory(c){
+currentCategory=c;
+render();
+}
+
+function esc(s=''){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function render(){
+let q=$('search').value.toLowerCase();
+let list=products.filter(p=>
+(currentCategory==='Semua'||p.category===currentCategory)&&
+(p.name+' '+p.description+' '+p.category).toLowerCase().includes(q)
+);
+
+$('products').innerHTML=list.length?list.map(p=>`
+<div class="card">
+${p.image?`<img src="${p.image}">`:`<img src="https://placehold.co/400x250?text=Product">`}
+<div class="info">
+<small>${esc(p.category)}</small>
+<h3>${esc(p.name)}</h3>
+<p class="desc">${esc(p.description)}</p>
+<div class="price">${money(p.price)}</div>
+<div class="actions">
+<button class="secondary" onclick="detail('${p.id}')">Detail</button>
+<button class="primary" onclick="detail('${p.id}')">Pilih</button>
+</div>
+</div>
+</div>`).join(''):'<p>Produk tidak ditemukan.</p>';
+
+categories();
+$('count').textContent=cart.reduce((a,b)=>a+b.qty,0);
+}
+
+function show(id){$(id).classList.add('show')}
+function hide(id){$(id).classList.remove('show')}
+
+function adminLogin(){show('login')}
+
+function login(){
+if($('password').value==='admin123'){
+hide('login');
+show('admin');
+manage();
+}else alert('Password salah!');
+}
+
+function readImage(file,callback){
+if(!file)return callback('');
+if(file.size>1500000)return alert('Gambar maksimal 1.5 MB');
+let reader=new FileReader();
+reader.onload=()=>callback(reader.result);
+reader.readAsDataURL(file);
+}
+
+function saveShop(){
+readImage($('shopLogo').files[0],logo=>{
+shop={
+name:$('shopName').value||'PutzzPedia Store',
+whatsapp:$('whatsapp').value,
+logo:logo||shop.logo||''
+};
+localStorage.setItem('shop',JSON.stringify(shop));
+applyShop();
+alert('Pengaturan tersimpan!');
+});
+}
+
+function saveProduct(){
+let id=$('editId').value;
+let old=products.find(p=>p.id===id);
+
+if(!$('name').value||!$('price').value){
+return alert('Nama dan harga wajib diisi!');
+}
+
+readImage($('image').files[0],img=>{
+let p={
+id:id||Date.now().toString(),
+name:$('name').value,
+category:$('category').value||'Lainnya',
+price:Number($('price').value),
+description:$('description').value,
+warranty:$('warranty').value.split(',').map(x=>x.trim()).filter(Boolean),
+image:img||old?.image||''
+};
+
+if(!p.warranty.length)p.warranty=['Tanpa Garansi'];
+
+if(id)products=products.map(x=>x.id===id?p:x);
+else products.unshift(p);
+
+saveData();
+resetForm();
+render();
+manage();
+alert('Produk berhasil disimpan!');
+});
+}
+
+function detail(id){
+let p=products.find(x=>x.id===id);
+$('detailContent').innerHTML=`
+${p.image?`<img src="${p.image}" style="width:100%;height:190px;object-fit:contain">`:''}
+<h2>${esc(p.name)}</h2>
+<div class="price">${money(p.price)}</div>
+<p>${esc(p.description)}</p>
+<label>Pilih Garansi</label>
+<select id="selectedWarranty">
+${p.warranty.map(w=>`<option>${esc(w)}</option>`).join('')}
+</select>
+<label>Jumlah</label>
+<input id="qty" type="number" min="1" value="1">
+<button class="primary" onclick="addCart('${p.id}')">Tambah Keranjang</button>
+`;
+show('detail');
+}
+
+function addCart(id){
+let p=products.find(x=>x.id===id);
+let qty=Math.max(1,Number($('qty').value)||1);
+cart.push({
+id:p.id,
+name:p.name,
+price:p.price,
+warranty:$('selectedWarranty').value,
+qty
+});
+saveData();
+hide('detail');
+render();
+}
+
+function openCart(){
+$('cartItems').innerHTML=cart.length?cart.map((x,i)=>`
+<div class="item">
+<div>
+<b>${esc(x.name)}</b>
+<p>Garansi: ${esc(x.warranty)}</p>
+<p>${x.qty} ž ${money(x.price)}</p>
+</div>
+<div>
+<b>${money(x.price*x.qty)}</b><br>
+<button onclick="removeCart(${i})">Hapus</button>
+</div>
+</div>`).join(''):'Keranjang kosong';
+
+let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+
+if(cart.length){
+$('cartItems').innerHTML+=`
+<h3>Total: ${money(total)}</h3>
+<button class="primary" onclick="checkout()">Checkout WhatsApp</button>`;
+}
+show('cart');
+}
+
+function removeCart(i){
+cart.splice(i,1);
+saveData();
+openCart();
+render();
+}
+
+function checkout(){
+if(!shop.whatsapp)return alert('Nomor WhatsApp belum diatur!');
+let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+let message='Halo, saya ingin memesan:%0A%0A'+
+cart.map((x,i)=>`${i+1}. ${x.name}%0AJumlah: ${x.qty}%0AGaransi: ${x.warranty}%0AHarga: ${money(x.price*x.qty)}`).join('%0A%0A')+
+'%0A%0ATotal: '+money(total);
+
+window.open('https://wa.me/'+shop.whatsapp.replace(/\D/g,'')+'?text='+message,'_blank');
+}
+
+function manage(){
+$('manageProducts').innerHTML=products.map(p=>`
+<div class="item">
+<div><b>${esc(p.name)}</b><br>${money(p.price)}</div>
+<div>
+<button onclick="edit('${p.id}')">Edit</button>
+<button onclick="removeProduct('${p.id}')">Hapus</button>
+</div>
+</div>`).join('');
+}
+
+function edit(id){
+let p=products.find(x=>x.id===id);
+$('editId').value=p.id;
+$('name').value=p.name;
+$('category').value=p.category;
+$('price').value=p.price;
+$('description').value=p.description;
+$('warranty').value=p.warranty.join(', ');
+$('formTitle').textContent='Edit Produk';
+window.scrollTo(0,0);
+}
+
+function removeProduct(id){
+if(confirm('Hapus produk?')){
+products=products.filter(p=>p.id!==id);
+cart=cart.filter(x=>x.id!==id);
+saveData();
+render();
+manage();
+}
+}
+
+function resetForm(){
+['editId','name','category','price','description','warranty','image'].forEach(id=>$(id).value='');
+$('formTitle').textContent='Tambah Produk';
+}
+
+applyShop();
+render();
+</script>
+</body>
+</html>
